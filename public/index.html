@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniGuard OS | Inteligencia Operativa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #050505;
+            --panel-bg: rgba(15, 23, 42, 0.6);
+            --panel-border: rgba(56, 189, 248, 0.2);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #0ea5e9;
+            --accent-glow: rgba(14, 165, 233, 0.5);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.5);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --font-ui: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(14, 165, 233, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+            height: 100vh;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative top accent line */
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .title-group h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Cameras Grid */
+        .cameras-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            flex-grow: 1;
+            margin-bottom: 24px;
+        }
+
+        .camera-feed {
+            background-color: #000;
+            border-radius: 12px;
+            aspect-ratio: 16/9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            border: 1px solid #1e293b;
+            position: relative;
+            overflow: hidden;
+            background-image: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.03) 2px,
+                rgba(255, 255, 255, 0.03) 4px
+            );
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rec-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--danger);
+            border-radius: 50%;
+            box-shadow: 0 0 4px var(--danger);
+        }
+
+        .camera-feed .offline-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        /* Controls */
+        .controls-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px dashed rgba(255,255,255,0.1);
+        }
+
+        .btn-trigger {
+            background: linear-gradient(135deg, var(--accent), #2563eb);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--accent-glow);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-trigger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+            background: linear-gradient(135deg, #38bdf8, var(--accent));
+        }
+
+        .btn-trigger:active {
+            transform: translateY(1px);
+        }
+
+        /* Agent Terminal */
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent);
+        }
+
+        .logs-container {
+            background-color: rgba(0, 0, 0, 0.4);
+            flex-grow: 1;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-y: auto;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Custom Scrollbar for logs */
+        .logs-container::-webkit-scrollbar { width: 6px; }
+        .logs-container::-webkit-scrollbar-track { background: transparent; }
+        .logs-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+        .log-entry {
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            line-height: 1.4;
+            animation: slideIn 0.3s ease-out;
+            word-wrap: break-word;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .log-time { opacity: 0.4; margin-right: 8px; font-size: 0.75rem; }
+        
+        .log-system { border-left: 2px solid var(--accent); color: var(--text-main); }
+        .log-vlm { border-left: 2px solid #8b5cf6; color: #c4b5fd; background: rgba(139, 92, 246, 0.05); }
+        .log-slm { border-left: 2px solid var(--success); color: #6ee7b7; background: rgba(16, 185, 129, 0.05); }
+        .log-tool { border-left: 2px solid var(--warning); color: #fcd34d; }
+        .log-sensor { border-left: 2px solid var(--text-muted); color: var(--text-main); }
+
+        /* Alert Overlay */
+        .alert-box {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 20px 30px;
+            box-shadow: 0 10px 40px var(--danger-glow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-box.active {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            animation: pulse-border 2s infinite;
+        }
+
+        .alert-icon {
+            font-size: 2.5rem;
+            animation: shake 0.5s infinite;
+        }
+
+        .alert-content h3 {
+            color: var(--danger);
+            margin: 0 0 4px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1.1rem;
+        }
+
+        .alert-content p {
+            margin: 0;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px) rotate(-5deg); }
+            75% { transform: translateX(2px) rotate(5deg); }
+        }
+        
+        /* Stats row */
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .stat-value { font-size: 1.2rem; font-weight: 700; font-family: var(--font-mono); }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;}
+
+    </style>
+</head>
+<body>
+    <div class="glass-panel">
+        <div class="header">
+            <div class="title-group">
+                <h1>OmniGuard OS</h1>
+                <span style="color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-mono);">EDGE_NODE_01_LLANOS</span>
+            </div>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                Sistema En Línea
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-label">Batería Solar</span>
+                <span class="stat-value" style="color: var(--success);">84%</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Uso RAM (NPU)</span>
+                <span class="stat-value" style="color: var(--accent);">4.2 GB</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Ancho de Banda</span>
+                <span class="stat-value" style="color: var(--text-muted);">0 Kbps</span>
+            </div>
+        </div>
+        
+        <div class="cameras-grid">
+            <div class="camera-feed">
+                <div class="camera-overlay">
+                    <div class="rec-dot"></div>
+                    CAM_01: PERÍMETRO_NORTE
+                </div>
+                <div class="offline-icon">📡</div>
+                <span style="font-size: 0.85rem;">Standby (Modo Off-Grid)</span>
+                <span style="font-size: 0.7rem; color: #64748b; margin-top: 4px;">Esperando activación PIR</span>
+            </div>
+            <div class="camera-feed">
+                <div class="camera-overlay">
+                    <div class="rec-dot"></div>
+                    CAM_02: ACCESO_PRINCIPAL
+                </div>
+                <div class="offline-icon">📡</div>
+                <span style="font-size: 0.85rem;">Standby (Modo Off-Grid)</span>
+                <span style="font-size: 0.7rem; color: #64748b; margin-top: 4px;">Esperando activación PIR</span>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <h3 style="font-size: 0.9rem; margin-bottom: 12px; color: var(--text-muted);">SIMULADOR DE EVENTOS HARDWARE</h3>
+            <button class="btn-trigger" onclick="triggerSensor('CAM_01')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15h6"></path></svg>
+                Forzar Activación PIR (CAM_01)
+            </button>
+        </div>
+
+        <div id="alertBox" class="alert-box">
+            <div class="alert-icon">🚨</div>
+            <div class="alert-content">
+                <h3>Amenaza Confirmada</h3>
+                <p id="alertText">Intrusión detectada.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel" style="background: rgba(5, 5, 5, 0.6);">
+        <div class="terminal-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            <span style="letter-spacing: 1px;">TERMINAL_AGÉNTICA_LOCAL</span>
+        </div>
+        <div class="logs-container" id="logs">
+            <!-- Logs -->
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const logsContainer = document.getElementById('logs');
+        const alertBox = document.getElementById('alertBox');
+        const alertText = document.getElementById('alertText');
+
+        function appendLog(data) {
+            const el = document.createElement('div');
+            el.className = `log-entry log-${data.type}`;
+            const time = new Date().toLocaleTimeString('es-CO', { hour12: false });
+            el.innerHTML = `<span class="log-time">[${time}]</span> <span class="log-msg">${data.message}</span>`;
+            logsContainer.appendChild(el);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        socket.on('log', (data) => {
+            appendLog(data);
+        });
+
+        socket.on('alert', (data) => {
+            alertBox.classList.add('active');
+            alertText.innerText = data.description;
+            setTimeout(() => {
+                alertBox.classList.remove('active');
+            }, 8000); // 8 seconds
+        });
+
+        async function triggerSensor(source) {
+            appendLog({ type: 'sensor', message: `[HARDWARE] Pulso PIR recibido en ${source}` });
+            try {
+                const btn = document.querySelector('.btn-trigger');
+                btn.disabled = true;
+                btn.style.opacity = 0.5;
+                
+                await fetch('/api/trigger', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ source })
+                });
+                
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.style.opacity = 1;
+                }, 3000);
+            } catch (err) {
+                appendLog({ type: 'system', message: `Error IPC: ${err.message}` });
+            }
+        }
+    </script>
+</body>
+</html>
